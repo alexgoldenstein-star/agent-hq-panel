@@ -6,11 +6,12 @@ import { check, db } from "./db.ts";
 import { textOn, validColor } from "./format.ts";
 import { Login } from "./Login.tsx";
 import { NewCompany } from "./NewCompany.tsx";
+import { Office } from "./Office.tsx";
 import { Profit } from "./Profit.tsx";
 import { Studio } from "./Studio.tsx";
 import type { Role, Workspace } from "./types.ts";
 
-const PAGES = { control: "Control", ganancias: "Ganancias", estudio: "Estudio", empresa: "Empresa" } as const;
+const PAGES = { control: "Control", oficina: "Oficina", ganancias: "Ganancias", estudio: "Estudio", empresa: "Empresa" } as const;
 type Page = keyof typeof PAGES;
 const REMEMBER = "agent-hq:empresa";
 
@@ -122,11 +123,13 @@ function Panel({ userId, email }: { userId: string; email: string }) {
           ))}
         </nav>
       </header>
-      <main key={`${workspace.id}:${creating ? "nueva" : page}`}>
+      <main key={`${workspace.id}:${creating ? "nueva" : page}`} className={!creating && page === "oficina" ? "wide" : undefined}>
         {creating ? (
           <NewCompany onDone={(id) => void load().then(() => choose(id))} onCancel={() => setCreating(false)} />
         ) : page === "control" ? (
           <Control workspace={workspace} canDecide={canDecide} />
+        ) : page === "oficina" ? (
+          <Office workspace={workspace} canDecide={canDecide} />
         ) : page === "ganancias" ? (
           <Profit workspace={workspace} isAdmin={isAdmin} canDecide={canDecide} />
         ) : page === "estudio" ? (

@@ -1,28 +1,25 @@
 import { ApprovalCard } from "./ApprovalCard.tsx";
+import { APPROVAL_COLUMNS, loadPending } from "./approvals.ts";
 import { check, db } from "./db.ts";
 import { dateTime, startOf } from "./format.ts";
 import { useLive } from "./hooks.ts";
 import type { Approval, Run, Workspace } from "./types.ts";
 
-const COLUMNS =
-  "id, action_type, title, summary, payload, evidence, risk_level, qa_status, qa_report, status, expires_at, decided_at, execution_status, execution_result, created_at, agents(name)";
 const EXECUTION = { not_started: "Por ejecutar", queued: "En cola", executing: "Ejecutando", executed: "Ejecutada", failed: "Falló" } as const;
 
 async function load(workspace: Workspace) {
-  const base = () => db.from("approvals").select(COLUMNS).eq("workspace_id", workspace.id);
   const [pending, decided, runs, today, month] = await Promise.all([
-    base().eq("status", "pending").eq("qa_status", "passed").or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
-      .order("created_at").limit(100).returns<Approval[]>(),
-    base().eq("status", "approved").gte("decided_at", startOf("day", workspace.timezone).toISOString())
+    loadPending(workspace.id),
+    db.from("approvals").select(APPROVAL_COLUMNS).eq("workspace_id", workspace.id).eq("status", "approved").gte("decided_at", startOf("day", workspace.timezone).toISOString())
       .order("decided_at", { ascending: false }).limit(100).returns<Approval[]>(),
     db.from("agent_runs").select("id, status, current_step, started_at, agents!agent_runs_agent_id_workspace_id_fkey(name)")
       .eq("workspace_id", workspace.id).in("status", ["queued", "running"]).order("created_at").limit(50).returns<Run[]>(),
     db.rpc("ai_cost_since", { p_workspace: workspace.id, p_since: startOf("day", workspace.timezone).toISOString() }),
     db.rpc("ai_cost_since", { p_workspace: workspace.id, p_since: startOf("month", workspace.timezone).toISOString() }),
   ]);
-  for (const result of [pending, decided, runs, today, month]) check(result.error);
+  for (const result of [decided, runs, today, month]) check(result.error);
   return {
-    pending: pending.data ?? [], decided: decided.data ?? [], runs: runs.data ?? [],
+    pending, decided: decided.data ?? [], runs: runs.data ?? [],
     costToday: Number(today.data ?? 0), costMonth: Number(month.data ?? 0),
   };
 }

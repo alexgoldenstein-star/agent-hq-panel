@@ -52,7 +52,7 @@ header { background: var(--brand); color: var(--on-brand); border-bottom: 4px so
 .user { display: flex; align-items: center; gap: 12px; font-size: 14px; }
 button.on-brand { background: transparent; color: inherit; border-color: currentColor; }
 nav { display: flex; gap: 4px; overflow-x: auto; }
-nav a { padding: 10px 14px; text-decoration: none; border-radius: 6px 6px 0 0; }
+nav a { flex: none; padding: 10px 14px; text-decoration: none; border-radius: 6px 6px 0 0; }
 nav a:hover { text-decoration: underline; }
 nav a[aria-current] { background: var(--bg); color: var(--ink); font-weight: 600; }
 

@@ -29,6 +29,7 @@ export interface QaCheck {
 
 export interface Approval {
   id: string;
+  agent_id: string | null;
   action_type: string;
   title: string;
   summary: string;
