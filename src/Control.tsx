@@ -3,6 +3,7 @@ import { APPROVAL_COLUMNS, loadPending } from "./approvals.ts";
 import { check, db } from "./db.ts";
 import { dateTime, startOf } from "./format.ts";
 import { useLive } from "./hooks.ts";
+import { Objective } from "./Objective.tsx";
 import type { Approval, Run, Workspace } from "./types.ts";
 
 const EXECUTION = { not_started: "Por ejecutar", queued: "En cola", executing: "Ejecutando", executed: "Ejecutada", failed: "Falló" } as const;
@@ -46,6 +47,7 @@ export function Control({ workspace, canDecide }: { workspace: Workspace; canDec
           {data.pending.map((a) => <ApprovalCard key={a.id} approval={a} workspace={workspace} canDecide={canDecide} onDone={reload} />)}
         </div>
       </section>
+      <Objective workspace={workspace} canDecide={canDecide} />
       <div className="two">
         <section>
           <h2>En marcha</h2>

@@ -4,6 +4,7 @@ import { BrandFields, LogoField } from "./BrandFields.tsx";
 import { check, db } from "./db.ts";
 import { dateTime, validColor } from "./format.ts";
 import { useAction, useLive } from "./hooks.ts";
+import { Schedule } from "./Schedule.tsx";
 import type { Workspace } from "./types.ts";
 
 interface Connection {
@@ -54,6 +55,7 @@ export function Company({ workspace, isAdmin, onSaved, onCreate }: {
         {onCreate && <button onClick={onCreate}>Nueva empresa</button>}
       </div>
       {error && <p className="error">{error}</p>}
+      {isAdmin && <Schedule workspace={workspace} />}
       {isAdmin && <BrandForm workspace={workspace} onSaved={onSaved} />}
       <section>
         <h2>Conexiones</h2>

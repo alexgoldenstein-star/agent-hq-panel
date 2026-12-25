@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { ApprovalCard } from "./ApprovalCard.tsx";
 import { Avatar } from "./Avatar.tsx";
 import { dateTime } from "./format.ts";
+import { Objective } from "./Objective.tsx";
 import { PULSE_MS, qaBlocks, useOffice, type OfficeAgent, type OfficeRun, type OfficeState, type Pulse, type QaBlock } from "./officeData.ts";
 import { layoutFor, type Point, type View } from "./officeLayout.ts";
 import { presenceOf } from "./presence.ts";
@@ -233,6 +234,7 @@ function TeamPanel({ state, workspace, canDecide, onDone, onSelect }: {
   return (
     <>
       <Decisions approvals={state.pending} workspace={workspace} canDecide={canDecide} onDone={onDone} empty="No hay nada esperando tu decisión." />
+      <Objective workspace={workspace} canDecide={canDecide} />
       <Blocks blocks={blocks} names={names} workspace={workspace} />
       {total > 0 && (
         <section>

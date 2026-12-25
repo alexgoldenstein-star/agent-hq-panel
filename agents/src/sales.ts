@@ -93,7 +93,7 @@ export function shortDate(value: string): string {
 }
 
 /** De cada cuenta usa solo el último período cargado: no suma períodos que se pisan. */
-function latestPeriods(sales: SaleRow[]): SaleRow[] {
+export function latestPeriods(sales: SaleRow[]): SaleRow[] {
   const latest = new Map<string, { start: string; end: string }>();
   for (const sale of sales) {
     const current = latest.get(sale.account);
