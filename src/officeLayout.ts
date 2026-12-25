@@ -12,7 +12,7 @@ const ROW_HEIGHT = 136;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** Los equipos que existen en la empresa, en un orden fijo y con los desconocidos al final. */
-function teamsOf(agents: OfficeAgent[]): string[] {
+export function teamsOf(agents: OfficeAgent[]): string[] {
   const rank = (team: string) => (TEAM_ORDER.includes(team) ? TEAM_ORDER.indexOf(team) : TEAM_ORDER.length);
   return [...new Set(agents.filter((a) => a.team !== "hq").map((a) => a.team))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }

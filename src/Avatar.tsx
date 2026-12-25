@@ -1,8 +1,8 @@
 /** La figura de un agente. Es un dibujo propio, distinto y siempre igual para cada uno. */
 import type { AgentStatus, OfficeAgent } from "./officeData.ts";
 
-const SKIN = ["#f3d0b4", "#e0ac86", "#c68a62", "#9a6544", "#6f4630"];
-const HAIR = ["#2b211d", "#51352a", "#8a5a34", "#b98a4e", "#6d6f75"];
+export const SKIN = ["#f3d0b4", "#e0ac86", "#c68a62", "#9a6544", "#6f4630"];
+export const HAIR = ["#2b211d", "#51352a", "#8a5a34", "#b98a4e", "#6d6f75"];
 const HAIRCUTS = [
   "M20 23c0-9 5-14 12-14s12 5 12 14c-2-4-5-6-9-6-6 0-11 1-15 6z",
   "M19 36c-2-15 2-27 13-27s15 12 13 27c-2-3-2-8-3-13-6 0-13-1-17-5-2 6-3 14-6 18z",
@@ -10,7 +10,7 @@ const HAIRCUTS = [
   "M20 22c1-9 6-13 12-13s11 4 12 13c-4-4-8-5-12-5s-8 1-12 5zM29 9a4 4 0 1 1 6 0z",
 ];
 
-function seed(text: string): number {
+export function seed(text: string): number {
   let value = 7;
   for (const letter of text) value = (value * 31 + letter.codePointAt(0)!) >>> 0;
   return value;

@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ApprovalCard } from "./ApprovalCard.tsx";
 import { Avatar } from "./Avatar.tsx";
 import { dateTime } from "./format.ts";
-import { PULSE_MS, qaBlocks, useOffice, type AgentStatus, type OfficeAgent, type OfficeRun, type OfficeState, type Pulse, type QaBlock } from "./officeData.ts";
+import { PULSE_MS, qaBlocks, useOffice, type OfficeAgent, type OfficeRun, type OfficeState, type Pulse, type QaBlock } from "./officeData.ts";
 import { layoutFor, type Point, type View } from "./officeLayout.ts";
+import { presenceOf } from "./presence.ts";
 import type { Approval, Workspace } from "./types.ts";
 import "./office.css";
 
-const VIEWS = { sala: "Sala", orbita: "Órbita" } as const;
+// La planta en 3D pesa más que el resto: se descarga solo cuando se usa.
+const Floor3D = lazy(() => import("./Floor3D.tsx"));
+
+const VIEWS = { planta: "Planta 3D", sala: "Sala", orbita: "Órbita" } as const;
 const REMEMBER = "agent-hq:oficina";
 const NARROW = 700;
 
@@ -16,31 +20,25 @@ const RUN_STATUS: Record<OfficeRun["status"], string> = {
   completed: "Terminada", failed: "Falló", cancelled: "Cancelada",
 };
 
-/** "bubble" es lo que está haciendo; "note" es un estado que pide atención. */
-interface Presence { status: AgentStatus; label: string; bubble?: string; note?: string }
+type OfficeView = View | "planta";
 
-/** Cómo se muestra un agente, según su estado en la base y sus propuestas pendientes. */
-function presenceOf(agent: OfficeAgent, decisions: number): Presence {
-  if (!agent.is_enabled) return { status: "idle", label: "Apagado" };
-  if (agent.status === "running") return { status: "running", label: "Trabajando", bubble: agent.current_step ?? "Trabajando" };
-  if (decisions > 0) return { status: "waiting_approval", label: "Necesita tu decisión", note: "Necesita tu decisión" };
-  if (agent.status === "waiting_approval") return { status: "idle", label: "Sin decisiones pendientes" };
-  if (agent.status === "blocked_by_qa") return { status: "blocked_by_qa", label: "Frenado por QA", note: "Frenado por QA" };
-  if (agent.status === "error") return { status: "error", label: "Tuvo un problema", note: "Tuvo un problema" };
-  return { status: "idle", label: "Libre" };
-}
-
-function storedView(): View {
+function storedView(): OfficeView {
   try {
-    return localStorage.getItem(REMEMBER) === "orbita" ? "orbita" : "sala";
+    const saved = localStorage.getItem(REMEMBER) ?? "";
+    return saved in VIEWS ? (saved as OfficeView) : "planta";
   } catch {
-    return "sala";
+    return "planta";
   }
 }
 
 export function Office({ workspace, canDecide }: { workspace: Workspace; canDecide: boolean }) {
   const { state, pulses, live, error, reload } = useOffice(workspace.id);
-  const [view, setView] = useState<View>(storedView);
+  const [view, setView] = useState<OfficeView>(storedView);
+  const [no3d, setNo3d] = useState(false);
+  const on3dFailure = useCallback(() => {
+    setNo3d(true);
+    setView("sala");
+  }, []);
   const [selected, setSelected] = useState<string | null>(null);
   const panel = useRef<HTMLElement>(null);
   const { box, full, toggle } = useFullScreen();
@@ -49,7 +47,7 @@ export function Office({ workspace, canDecide }: { workspace: Workspace; canDeci
 
   const agent = state.agents.find((a) => a.id === selected) ?? null;
   const working = state.agents.filter((a) => a.is_enabled && a.status === "running").length;
-  const changeView = (next: View) => {
+  const changeView = (next: OfficeView) => {
     setView(next);
     try {
       localStorage.setItem(REMEMBER, next);
@@ -77,16 +75,23 @@ export function Office({ workspace, canDecide }: { workspace: Workspace; canDeci
             <button className="decide" onClick={() => open(null)}>Necesita tu decisión: {state.pending.length}</button>
           )}
           <div className="tabs" role="group" aria-label="Vista">
-            {(Object.keys(VIEWS) as View[]).map((v) => (
-              <button key={v} aria-pressed={view === v} onClick={() => changeView(v)}>{VIEWS[v]}</button>
+            {(Object.keys(VIEWS) as OfficeView[]).map((v) => (
+              <button key={v} aria-pressed={view === v} disabled={v === "planta" && no3d} onClick={() => changeView(v)}>{VIEWS[v]}</button>
             ))}
           </div>
           <button onClick={toggle}>{full ? "Salir de pantalla completa" : "Pantalla completa"}</button>
         </div>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
+      {no3d && <p className="soft">Este navegador no puede mostrar la planta en 3D. Te mostramos la sala.</p>}
       <div className="office-body">
-        <OfficeMap state={state} pulses={pulses} view={view} selected={selected} onSelect={open} />
+        {view === "planta" ? (
+          <Suspense fallback={<div className="floor loading">Preparando la oficina...</div>}>
+            <Floor3D agents={state.agents} pending={state.pending} pulses={pulses} workspace={workspace} selected={selected} full={full} onSelect={open} onFailure={on3dFailure} />
+          </Suspense>
+        ) : (
+          <OfficeMap state={state} pulses={pulses} view={view} selected={selected} onSelect={open} />
+        )}
         <aside ref={panel} className="office-panel" aria-label={agent ? agent.name : "Resumen del equipo"}>
           {agent ? (
             <AgentPanel key={agent.id} agent={agent} state={state} workspace={workspace} canDecide={canDecide} onDone={reload} onBack={() => open(null)} />
