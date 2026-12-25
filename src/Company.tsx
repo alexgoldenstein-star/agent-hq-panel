@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import QRCode from "qrcode";
 import { BrandFields, LogoField } from "./BrandFields.tsx";
 import { check, db } from "./db.ts";
 import { dateTime, validColor } from "./format.ts";
@@ -57,6 +58,7 @@ export function Company({ workspace, isAdmin, onSaved, onCreate }: {
       <section>
         <h2>Conexiones</h2>
         {data?.connections.length === 0 && <p className="soft">Todavía no hay cuentas conectadas.</p>}
+        {isAdmin && <WhatsappQr workspace={workspace} />}
         <ul className="rows">
           {data?.connections.map((c) => <li key={c.id}><strong>{c.name}</strong><span className={c.ok ? "good" : "loss"}>{c.state}</span></li>)}
         </ul>
@@ -69,6 +71,35 @@ export function Company({ workspace, isAdmin, onSaved, onCreate }: {
         </ul>
       </section>
     </>
+  );
+}
+
+/** El QR para vincular WhatsApp. Aparece solo cuando el servidor está esperando que alguien lo escanee. */
+function WhatsappQr({ workspace }: { workspace: Workspace }) {
+  const [image, setImage] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    const read = async () => {
+      const { data, error } = await db.from("wa_sessions").select("qr_code").eq("workspace_id", workspace.id).eq("status", "qr_pending")
+        .gt("qr_expires_at", new Date().toISOString()).limit(1).maybeSingle<{ qr_code: string | null }>();
+      if (error) return; // Se vuelve a leer en unos segundos.
+      const next = data?.qr_code ? await QRCode.toDataURL(data.qr_code, { width: 300, margin: 2 }) : null;
+      if (active) setImage(next);
+    };
+    const refresh = () => void read().catch(() => undefined);
+    refresh();
+    const timer = setInterval(refresh, 4000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [workspace.id]);
+  if (!image) return null;
+  return (
+    <div className="qr">
+      <img src={image} width={300} height={300} alt="Código QR para vincular WhatsApp" />
+      <p>En el teléfono, abrí WhatsApp, entrá a Dispositivos vinculados, tocá Vincular un dispositivo y escaneá este código. Se renueva solo.</p>
+    </div>
   );
 }
 

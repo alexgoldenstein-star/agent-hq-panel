@@ -132,3 +132,7 @@ td:first-child span { color: var(--soft); font-size: 13px; }
   .figure { padding: 14px; }
   .figure b { font-size: clamp(15px, 4.8vw, 22px); }
 }
+
+.qr { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-block: 12px; }
+.qr img { max-width: 100%; height: auto; border-radius: 8px; }
+.qr p { max-width: 36ch; }

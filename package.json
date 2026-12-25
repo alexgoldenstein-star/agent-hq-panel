@@ -11,12 +11,14 @@
  "dependencies": {
   "@agent-hq/agents": "file:./agents",
   "@supabase/supabase-js": "2.121.0",
+  "qrcode": "1.5.4",
   "react": "19.3.1",
   "react-dom": "19.3.1",
   "three": "0.187.0"
  },
  "devDependencies": {
   "@types/node": "24.19.5",
+  "@types/qrcode": "1.5.5",
   "@types/react": "19.3.4",
   "@types/react-dom": "19.3.0",
   "@types/three": "0.187.0",
