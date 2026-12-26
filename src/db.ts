@@ -25,11 +25,9 @@ export function check(error: { message: string; code?: string } | null): void {
 export async function readAll<T>(table: string, columns: string, order: string, workspaceId: string): Promise<T[]> {
   const rows: T[] = [];
   for (;;) {
-    const { data, error } = await db
-      .from(table)
-      .select(columns)
-      .eq("workspace_id", workspaceId)
-      .order(order)
+    let query = db.from(table).select(columns).eq("workspace_id", workspaceId);
+    for (const column of order.split(",")) query = query.order(column);
+    const { data, error } = await query
       .range(rows.length, rows.length + PAGE - 1)
       .returns<T[]>();
     check(error);

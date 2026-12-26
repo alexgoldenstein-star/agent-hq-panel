@@ -1,5 +1,6 @@
 import { evaluateSales, type CostRow, type Evaluation, type SaleItem, type SaleRow, type Settings } from "@agent-hq/agents/sales";
 import { useMemo, useState } from "react";
+import { Channel } from "./Channel.tsx";
 import { check, db, readAll } from "./db.ts";
 import { day, money, percent } from "./format.ts";
 import { useAction, useLive } from "./hooks.ts";
@@ -43,6 +44,7 @@ export function Profit({ workspace, isAdmin, canDecide }: { workspace: Workspace
   return (
     <>
       <h1>Ganancias</h1>
+      {isAdmin && <Channel workspace={workspace} />}
       {error && <p className="error">{error}</p>}
       {data.result && data.settings ? (
         <Accounts result={data.result} settings={data.settings} workspace={workspace} />
@@ -60,6 +62,7 @@ function Accounts({ result, settings, workspace }: { result: Evaluation; setting
   const best = Math.max(...result.accounts.map((a) => a.profit), 1);
   return (
     <section>
+      <h2>Según las ventas y costos cargados</h2>
       <p className="soft">
         Ventas del {day(result.periodStart)} al {day(result.periodEnd)}. Sin descontar publicidad ni devoluciones
         {settings.delivery_zones.length > 0 ? ", y falta la cadetería propia" : ""}.
