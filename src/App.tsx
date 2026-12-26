@@ -8,10 +8,11 @@ import { Login } from "./Login.tsx";
 import { NewCompany } from "./NewCompany.tsx";
 import { Office } from "./Office.tsx";
 import { Profit } from "./Profit.tsx";
+import { Stock } from "./Stock.tsx";
 import { Studio } from "./Studio.tsx";
 import type { Role, Workspace } from "./types.ts";
 
-const PAGES = { control: "Control", oficina: "Oficina", ganancias: "Ganancias", estudio: "Estudio", empresa: "Empresa" } as const;
+const PAGES = { control: "Control", oficina: "Oficina", ganancias: "Ganancias", stock: "Stock", estudio: "Estudio", empresa: "Empresa" } as const;
 type Page = keyof typeof PAGES;
 const REMEMBER = "agent-hq:empresa";
 
@@ -132,6 +133,8 @@ function Panel({ userId, email }: { userId: string; email: string }) {
           <Office workspace={workspace} canDecide={canDecide} />
         ) : page === "ganancias" ? (
           <Profit workspace={workspace} isAdmin={isAdmin} canDecide={canDecide} />
+        ) : page === "stock" ? (
+          <Stock workspace={workspace} isAdmin={isAdmin} canDecide={canDecide} />
         ) : page === "estudio" ? (
           <Studio workspace={workspace} canEdit={canDecide} />
         ) : (

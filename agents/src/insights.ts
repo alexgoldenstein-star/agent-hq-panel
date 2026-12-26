@@ -173,6 +173,15 @@ export function profitReport(listings: readonly ChannelListing[], vatBySku: Read
   };
 }
 
+/** Ganancia sobre lo facturado de cada producto en el período, en porcentaje. */
+export function marginsBySku(listings: readonly ChannelListing[]): Map<string, number> {
+  const margins = new Map<string, number>();
+  for (const [sku, rows] of groupBy(listings.filter((l) => l.sku !== null && l.revenue > 0), productKey)) {
+    margins.set(sku, (sum(rows, (r) => r.net_profit) / sum(rows, (r) => r.revenue)) * 100);
+  }
+  return margins;
+}
+
 // ---------------------------------------------------------------------
 // 2. Rivales
 // ---------------------------------------------------------------------
